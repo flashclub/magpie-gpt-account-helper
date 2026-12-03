@@ -2,6 +2,11 @@
   "name": "magpie-gpt-account-helper",
   "version": "0.1.0-alpha.1",
   "license": "MIT",
+  "homepage": "https://github.com/flashclub/magpie-gpt-account-helper#readme",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/flashclub/magpie-gpt-account-helper.git"
+  },
   "description": "Magpie plugin to parse email---password---2FA ChatGPT accounts, compute live TOTP codes, sign in via official Magpie Codex OAuth, and inspect/test available GPT models.",
   "type": "module",
   "main": "index.js",

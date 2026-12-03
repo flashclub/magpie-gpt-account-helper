@@ -11,16 +11,13 @@
 
 ## 安装到 Magpie
 
-### 1. 从本地目录直接安装
+### 1. 在 Magpie 插件商店或命令行安装
 
-```bash
-magpie plugin add /Users/deepmac/Documents/code/magpie-gpt-account-helper
-```
-
-> 如果后续发布到 GitHub，其他用户也可以直接一行命令安装：
-> ```bash
-> magpie plugin add github:<你的用户名>/magpie-gpt-account-helper
-> ```
+* **商店安装**：打开 Magpie → **Plugins → Discover**，搜索 `GPT 账号导入助手` 或 `magpie-gpt-account-helper` 直接点击 **Install**。
+* **命令行安装**：
+  ```bash
+  magpie plugin add github:flashclub/magpie-gpt-account-helper
+  ```
 
 安装并启用后：
 * Magpie 侧边栏 **Plugins** 分组中会出现 **「GPT 账号导入」** 页面；
