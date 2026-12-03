@@ -1,47 +1,101 @@
-# magpie-gpt-account-helper
+![GPT Account Helper for Magpie](./assets/hero-banner.jpg)
 
-一个面向 [Magpie (`yetone/magpie`)](https://github.com/yetone/magpie) 的窗口页面插件与 CLI 工具，用于：
+# GPT Account Helper for Magpie
 
-1. **解析账号串**：支持单条或多行批量粘贴 `邮箱---密码---2FA`（兼容 `---`、`----`、`|`、Tab，以及 `otpauth://totp/...` URI）。
-2. **本地实时计算 2FA（TOTP）**：纯 Node/Bun 标准库实现 RFC 6238 6 位动态验证码与倒计时，一键复制到系统剪贴板。
-3. **联动 Magpie 官方 Codex OAuth 入池**：一键拉起 `magpie accounts add codex` 打开官方浏览器登录页（由用户本人完成登录与人机验证，不绕过任何安全检查），自动匹配已入池状态。
-4. **查看并测试可用 GPT 模型**：直接读取本机 Magpie 网关 `/v1/models` 里的 `codex/*` / GPT 模型列表，支持一键发起测试对话验证连通性，并复制客户端接入环境变量。
+[![Version](https://img.shields.io/badge/version-0.1.0--alpha.1-2563eb?style=flat-square)](https://github.com/flashclub/magpie-gpt-account-helper/releases)
+[![Magpie Plugin](https://img.shields.io/badge/Magpie-Native%20Page%20Plugin-16a34a?style=flat-square)](https://github.com/yetone/magpie)
+[![Zero Dependencies](https://img.shields.io/badge/dependencies-zero-0ea5e9?style=flat-square)](./package.json)
+[![License: MIT](https://img.shields.io/badge/license-MIT-64748b?style=flat-square)](./LICENSE)
+
+**English** | [简体中文](./README.zh-CN.md)
+
+> Turn raw `email---password---2FA` ChatGPT account strings into a live, pooled GPT/Codex model gateway inside **Magpie** — with built-in RFC 6238 TOTP generation, 1-click official Codex OAuth onboarding, and instant gateway model testing.
 
 ---
 
-## 安装到 Magpie
+## Why GPT Account Helper?
 
-### 1. 在 Magpie 插件商店或命令行安装
+Managing multiple ChatGPT/Codex accounts across coding agents usually means manually splitting credential strings, juggling mobile authenticator apps for 2FA codes, and checking which GPT models are actually live in your gateway.
 
-* **商店安装**：打开 Magpie → **Plugins → Discover**，搜索 `GPT 账号导入助手` 或 `magpie-gpt-account-helper` 直接点击 **Install**。
-* **命令行安装**：
-  ```bash
-  magpie plugin add github:flashclub/magpie-gpt-account-helper
-  ```
+**GPT Account Helper** brings the entire workflow natively into Magpie's sidebar with **zero external npm dependencies**:
 
-安装并启用后：
-* Magpie 侧边栏 **Plugins** 分组中会出现 **「GPT 账号导入」** 页面；
-* 在 **Providers** 列表中任意行的菜单里也会出现快捷入口 **「导入 邮箱---密码---2FA 账号」**。
+| Capability | What It Does |
+| --- | --- |
+| **Smart Batch Parser** | Paste one or dozens of `email---password---2FA` lines (`---`, `----`, `\|`, Tab, or `otpauth://` URIs) with automatic deduplication and validation. |
+| **Live RFC 6238 TOTP** | Pure Node/Bun `node:crypto` 6-digit TOTP generator with real-time countdown bars and OS-level 1-click clipboard copy (`pbcopy` / `wl-copy` / `xclip` / `clip`). |
+| **Official Magpie OAuth Bridge** | Launches `magpie accounts add codex` with a guided 3-step copy bar (`Email` → `Password` → `Live 2FA`), keeping human sign-in & verification 100% official. |
+| **Live Pool Sync & Model Tester** | Automatically matches connected accounts via `magpie accounts codex --json`, discovers all `codex/*` & GPT models on `/v1/models`, and verifies them with 1-click test prompts. |
+| **Dual Mode (Plugin + CLI)** | Runs natively as a Magpie desktop/web window page plugin, or standalone from your terminal (`--web` / interactive CLI). |
 
-### 2. 作为独立 CLI / Web 工具运行（可选）
+---
+
+## Interface Preview
+
+![GPT Account Helper Desktop UI inside Magpie](./assets/ui-showcase.jpg)
+
+---
+
+## How It Works
+
+![GPT Account Helper Workflow Architecture](./assets/workflow-architecture.jpg)
+
+1. **Parse Accounts** — Paste single or multi-line account strings; credentials are saved strictly on your local machine (`~/.config/magpie-gpt-account-helper/accounts.json`, mode `0600`).
+2. **Generate Live 2FA** — Computes real-time 6-digit TOTP codes locally with zero third-party packages and visual expiry countdowns.
+3. **Sign In via Official OAuth** — Click **Sign In** on any pending account to launch Magpie's native `magpie accounts add codex` flow. Paste credentials in 3 clicks while completing official browser verification yourself.
+4. **Inspect & Test GPT Models** — Once signed in, Magpie manages token refresh and account pooling automatically. Select any discovered `codex/*` / GPT model in the panel to run a live latency & response check or copy client environment variables.
+
+---
+
+## Installation
+
+### Option 1: Install from Magpie Plugin Store (Recommended)
+
+1. Open **Magpie** → **Plugins → Discover**.
+2. Search for **`magpie-gpt-account-helper`** or **`GPT 账号导入助手`**.
+3. Click **Install** and enable the plugin — **GPT Accounts** will appear in your sidebar under **Plugins**, plus a quick action in every **Providers** row menu.
+
+### Option 2: Install via Magpie CLI
 
 ```bash
-# 直接解析并交互式引导登录
-node /Users/deepmac/Documents/code/magpie-gpt-account-helper/bin/cli.mjs "user@example.com---Pass123---JBSWY3DPEHPK3PXP"
+magpie plugin add github:flashclub/magpie-gpt-account-helper
+```
 
-# 查看本地已存账号与实时 2FA 验证码
-node /Users/deepmac/Documents/code/magpie-gpt-account-helper/bin/cli.mjs --list
+### Option 3: Standalone CLI / Local Web Panel
 
-# 查看 Magpie 网关当前可用 GPT/Codex 模型
-node /Users/deepmac/Documents/code/magpie-gpt-account-helper/bin/cli.mjs --models
+```bash
+# Parse an account and start guided interactive sign-in
+node bin/cli.mjs "alice@example.com---MyPass123---JBSWY3DPEHPK3PXP"
 
-# 启动独立本地 Web 面板
-node /Users/deepmac/Documents/code/magpie-gpt-account-helper/bin/cli.mjs --web 3489
+# Batch import from a file
+node bin/cli.mjs -f accounts.txt
+
+# List saved accounts with live 6-digit TOTP codes
+node bin/cli.mjs --list
+
+# Inspect available GPT / Codex models on your Magpie gateway
+node bin/cli.mjs --models
+
+# Launch standalone local web dashboard (default port 3489)
+node bin/cli.mjs --web 3489
 ```
 
 ---
 
-## 插件 Options（可在 Magpie Plugins 页面配置）
+## Supported Input Formats
+
+| Format | Example |
+| --- | --- |
+| Triple or quad dashes (mixed) | `alice@example.com---Pass123----JBSWY3DPEHPK3PXP` |
+| `otpauth://` TOTP URI | `bob@example.com----Pass456----otpauth://totp/OpenAI?secret=JBSWY3DPEHPK3PXP` |
+| Pipe / Tab / Double-colon | `carol@example.com \| Pass789 \| JBSWY3DPEHPK3PXP` |
+| Extra note / metadata column | `dave@example.com---Pass000---JBSWY3DPEHPK3PXP---Team Seat #2` |
+| Account without 2FA | `eve@example.com---Pass111` |
+
+---
+
+## Plugin Options
+
+Configure in Magpie under **Plugins → GPT Account Helper → Options**:
 
 ```json
 {
@@ -51,13 +105,28 @@ node /Users/deepmac/Documents/code/magpie-gpt-account-helper/bin/cli.mjs --web 3
 }
 ```
 
-* `port`：插件本地服务监听端口（默认 `3489`，仅绑定 `127.0.0.1`）。
-* `gatewayUrl`：Magpie 本地网关地址（默认 `http://127.0.0.1:3425`）。
-* `magpieBin`：如果系统 `PATH` 中找不到 `magpie`，可在此填写 `magpie` 二进制的绝对路径。
+| Option | Default | Description |
+| --- | --- | --- |
+| `port` | `3489` | Local loopback HTTP service port (`127.0.0.1` only). |
+| `gatewayUrl` | `http://127.0.0.1:3425` | Your Magpie local gateway endpoint used for `/v1/models` and live model testing. |
+| `magpieBin` | `""` (auto-detect) | Optional absolute path to the `magpie` binary if it is not on your `PATH`. |
 
 ---
 
-## 安全与隐私说明
+## Security & Privacy
 
-* 所有解析后的账号信息仅保存在本机 `~/.config/magpie-gpt-account-helper/accounts.json`（文件权限 `0600`），不会上传到任何第三方服务器。
-* 登录完全复用 Magpie 官方的 `magpie accounts add codex` OAuth 流程，不包含任何自动化绕过验证或抓取逻辑。
+* **100% Local Loopback**: The embedded HTTP service binds strictly to `127.0.0.1` with Host-header validation against DNS rebinding.
+* **Restricted Local Vault**: Parsed accounts are persisted only in `~/.config/magpie-gpt-account-helper/accounts.json` with `0600` owner-only permissions — never transmitted to third-party servers.
+* **Official OAuth Only**: Sign-in delegates entirely to Magpie's official `magpie accounts add codex` OAuth flow. This plugin contains no headless login scraping or anti-bot bypass logic.
+
+---
+
+## Development & Tests
+
+```bash
+npm test
+```
+
+## License
+
+[MIT](./LICENSE)
