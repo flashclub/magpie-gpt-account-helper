@@ -14,7 +14,15 @@ export function splitAccountLine(line) {
   const trimmed = String(line ?? "").trim();
   if (!trimmed) return [];
 
-  // Primary delimiter: 2 or more consecutive dashes (supports ---, ----, etc.)
+  // Prefer 3+ consecutive dashes (supports ---, ----, and mixed ---/----) so a
+  // password containing `--` is not split accidentally. Fall back to `--` only
+  // when no `---` delimiter exists.
+  if (/-{3,}/.test(trimmed)) {
+    return trimmed
+      .split(/\s*-{3,}\s*/)
+      .map((part) => part.trim())
+      .filter((part) => part.length > 0);
+  }
   if (/-{2,}/.test(trimmed)) {
     return trimmed
       .split(/\s*-{2,}\s*/)

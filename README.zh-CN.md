@@ -2,7 +2,7 @@
 
 # GPT 账号导入助手（Magpie 插件）
 
-[![Version](https://img.shields.io/badge/version-0.1.0-2563eb?style=flat-square)](https://github.com/flashclub/magpie-gpt-account-helper/releases)
+[![Version](https://img.shields.io/badge/version-0.1.1-2563eb?style=flat-square)](https://github.com/flashclub/magpie-gpt-account-helper/releases)
 [![Magpie Plugin](https://img.shields.io/badge/Magpie-Native%20Page%20Plugin-16a34a?style=flat-square)](https://github.com/yetone/magpie)
 [![Zero Dependencies](https://img.shields.io/badge/dependencies-zero-0ea5e9?style=flat-square)](./package.json)
 [![License: MIT](https://img.shields.io/badge/license-MIT-64748b?style=flat-square)](./LICENSE)

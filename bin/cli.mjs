@@ -125,9 +125,12 @@ async function main() {
     inputText = fs.readFileSync(args[fIdx + 1], "utf8");
   } else if (args.length > 0) {
     inputText = args.join("\n");
+  } else if (!process.stdin.isTTY) {
+    inputText = fs.readFileSync(0, "utf8");
   } else {
-    printHelp();
-    return;
+    const rl = readline.createInterface({ input: process.stdin, output: process.stdout });
+    inputText = await ask(rl, "请直接粘贴 邮箱---密码---2FA（避免 shell 展开 $ 和 !），然后回车: ");
+    rl.close();
   }
 
   const { accounts, errors } = parseAccountsText(inputText);

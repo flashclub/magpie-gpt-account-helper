@@ -685,9 +685,9 @@
       $("btn-import").onclick = async () => {
         const text = $("import-input").value.trim();
         if (!text) return toast("请先粘贴账号信息");
+        const errEl = $("import-errors");
         try {
           const res = await api("api/accounts/import", { text });
-          const errEl = $("import-errors");
           if (res.errors?.length) {
             errEl.innerHTML = res.errors
               .map((e) => `第 ${e.lineNumber} 行：${esc(e.error)}`)
@@ -700,6 +700,8 @@
           toast(`已新增 ${res.added} 条，更新 ${res.updated} 条`);
           await refreshState();
         } catch (err) {
+          errEl.textContent = `导入请求失败：${err.message}`;
+          errEl.classList.add("show");
           toast(`导入失败：${err.message}`);
         }
       };

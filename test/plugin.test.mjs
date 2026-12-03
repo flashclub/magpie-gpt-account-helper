@@ -32,22 +32,22 @@ test("RFC 6238 TOTP SHA-1 test vector", () => {
 test("parseAccountsText handles mixed --- and ---- delimiters, deduplication and errors", () => {
   const input = [
     "# comment line",
-    "alice@example.com---Pass123----JBSWY3DPEHPK3PXP",
-    "bob@example.com----SecretPass----otpauth://totp/OpenAI?secret=JBSWY3DPEHPK3PXP----extra-note",
-    "ALICE@example.com---DuplicatePass---JBSWY3DPEHPK3PXP",
+    "alice-tag.1+test@icloud.com----0iAeTN9$MTB!UriK----JBSWY3DPEHPK3PXPJBSWY3DPEHPK3PXP",
+    "bob@example.com----Secret--Pass----otpauth://totp/OpenAI?secret=JBSWY3DPEHPK3PXP----extra-note",
+    "ALICE-TAG.1+TEST@icloud.com---DuplicatePass---JBSWY3DPEHPK3PXP",
     "no-pass-line",
     "not-an-email---Pass---JBSWY3DPEHPK3PXP",
   ].join("\n");
 
   const { accounts, errors } = parseAccountsText(input);
   assert.equal(accounts.length, 2);
-  assert.equal(accounts[0].email, "alice@example.com");
-  assert.equal(accounts[0].password, "Pass123");
-  assert.equal(accounts[0].totpSecret, "JBSWY3DPEHPK3PXP");
+  assert.equal(accounts[0].email, "alice-tag.1+test@icloud.com");
+  assert.equal(accounts[0].password, "0iAeTN9$MTB!UriK");
+  assert.equal(accounts[0].totpSecret, "JBSWY3DPEHPK3PXPJBSWY3DPEHPK3PXP");
   assert.equal(accounts[0].totpValid, true);
 
   assert.equal(accounts[1].email, "bob@example.com");
-  assert.equal(accounts[1].password, "SecretPass");
+  assert.equal(accounts[1].password, "Secret--Pass");
   assert.equal(accounts[1].totpValid, true);
   assert.equal(accounts[1].extra, "extra-note");
 
@@ -98,21 +98,37 @@ test("HTTP helper server end-to-end import, totp, models, test-model and host ch
   const base = `http://127.0.0.1:${port}`;
 
   try {
-    // 1. Serve HTML app
+    // 1. Serve HTML app with WKWebView-compatible CSP
     const htmlRes = await fetch(`${base}/`);
     assert.equal(htmlRes.status, 200);
+    assert.match(htmlRes.headers.get("content-security-policy") || "", /http:\/\/127\.0\.0\.1:\*/);
     const html = await htmlRes.text();
     assert.match(html, /GPT 账号导入助手/);
 
-    // 2. Import accounts
+    // 1b. Sandboxed iframe (Origin: null) CORS preflight must succeed (204)
+    const preflight = await fetch(`${base}/api/accounts/import`, {
+      method: "OPTIONS",
+      headers: { Origin: "null", "Access-Control-Request-Method": "POST" },
+    });
+    assert.equal(preflight.status, 204);
+    assert.equal(preflight.headers.get("access-control-allow-origin"), "*");
+
+    // 1c. Untrusted external origin must be rejected (403)
+    const evilRes = await fetch(`${base}/api/health`, {
+      headers: { Origin: "https://evil.example" },
+    });
+    assert.equal(evilRes.status, 403);
+
+    // 2. Import accounts (simulating Origin: null sandboxed WKWebView iframe)
     const impRes = await fetch(`${base}/api/accounts/import`, {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: { "Content-Type": "application/json", Origin: "null" },
       body: JSON.stringify({
-        text: "demo@example.com---MyPass----JBSWY3DPEHPK3PXP",
+        text: "demo-1+tag@icloud.com----0iAeTN9$MTB!UriK----JBSWY3DPEHPK3PXPJBSWY3DPEHPK3PXP",
       }),
     });
     assert.equal(impRes.status, 200);
+    assert.equal(impRes.headers.get("access-control-allow-origin"), "*");
     const impJson = await impRes.json();
     assert.equal(impJson.added, 1);
     assert.equal(impJson.errors.length, 0);

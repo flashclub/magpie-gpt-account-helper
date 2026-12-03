@@ -45,23 +45,52 @@ function isLoopbackHost(hostHeader) {
   return host === "127.0.0.1" || host === "localhost" || host === "[::1]";
 }
 
-function sendJson(res, status, data) {
+function isAllowedOrigin(originHeader) {
+  // Desktop WKWebView and web sandboxed iframes (sandbox="allow-scripts" without
+  // allow-same-origin) send Origin: "null". Allow null, absent, or loopback origins.
+  if (!originHeader || originHeader === "null") return true;
+  try {
+    const u = new URL(originHeader);
+    const h = u.hostname.toLowerCase();
+    return h === "127.0.0.1" || h === "localhost" || h === "::1" || h === "[::1]";
+  } catch {
+    return false;
+  }
+}
+
+function corsHeaders(req) {
+  const origin = req.headers.origin;
+  if (!origin) return {};
+  return {
+    "Access-Control-Allow-Origin": "*",
+    "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
+    "Access-Control-Allow-Headers": "Content-Type",
+    "Access-Control-Max-Age": "600",
+  };
+}
+
+function sendJson(req, res, status, data) {
   const body = JSON.stringify(data);
   res.writeHead(status, {
     "Content-Type": "application/json; charset=utf-8",
     "Cache-Control": "no-store",
     "X-Content-Type-Options": "nosniff",
+    ...corsHeaders(req),
   });
   res.end(body);
 }
 
-function sendHtml(res, html) {
+function sendHtml(req, res, html) {
+  // Note: Inside Magpie's sandbox="allow-scripts" iframe, WKWebView treats the frame as
+  // an opaque origin where `connect-src 'self'` blocks fetches to 127.0.0.1. Listing
+  // loopback origins explicitly alongside 'self' fixes both desktop WKWebView and magpie web.
   res.writeHead(200, {
     "Content-Type": "text/html; charset=utf-8",
     "Cache-Control": "no-store",
     "X-Content-Type-Options": "nosniff",
     "Content-Security-Policy":
-      "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'",
+      "default-src 'self' http://127.0.0.1:* http://localhost:*; script-src 'self' 'unsafe-inline' http://127.0.0.1:* http://localhost:*; style-src 'self' 'unsafe-inline' http://127.0.0.1:* http://localhost:*; img-src 'self' data: http://127.0.0.1:* http://localhost:*; connect-src 'self' http://127.0.0.1:* http://localhost:*",
+    ...corsHeaders(req),
   });
   res.end(html);
 }
@@ -102,7 +131,12 @@ export function createHelperServer(options = {}) {
   const server = http.createServer(async (req, res) => {
     try {
       if (!isLoopbackHost(req.headers.host)) {
-        sendJson(res, 403, { error: "Forbidden host" });
+        sendJson(req, res, 403, { error: "Forbidden host" });
+        return;
+      }
+
+      if (!isAllowedOrigin(req.headers.origin)) {
+        sendJson(req, res, 403, { error: "Forbidden origin" });
         return;
       }
 
@@ -110,14 +144,23 @@ export function createHelperServer(options = {}) {
       const pathname = urlObj.pathname;
       const method = (req.method || "GET").toUpperCase();
 
+      if (method === "OPTIONS") {
+        res.writeHead(204, {
+          "Cache-Control": "no-store",
+          ...corsHeaders(req),
+        });
+        res.end();
+        return;
+      }
+
       if (method === "GET" && (pathname === "/" || pathname === "/index.html" || pathname === "/app.html")) {
         const html = fs.readFileSync(APP_HTML_PATH, "utf8");
-        sendHtml(res, html);
+        sendHtml(req, res, html);
         return;
       }
 
       if (method === "GET" && pathname === "/api/health") {
-        sendJson(res, 200, {
+        sendJson(req, res, 200, {
           ok: true,
           magpieBin: bridge.getBinary(),
           gatewayUrl: bridge.gatewayUrl,
@@ -135,7 +178,7 @@ export function createHelperServer(options = {}) {
         );
         const nowMs = Date.now();
         const accounts = store.load().map((acc) => enrichAccount(acc, codexMap, nowMs));
-        sendJson(res, 200, {
+        sendJson(req, res, 200, {
           ok: true,
           nowMs,
           accounts,
@@ -154,7 +197,7 @@ export function createHelperServer(options = {}) {
             codes[acc.id] = generateTotp(acc.totpRaw, nowMs);
           }
         }
-        sendJson(res, 200, { ok: true, nowMs, codes });
+        sendJson(req, res, 200, { ok: true, nowMs, codes });
         return;
       }
 
@@ -165,7 +208,7 @@ export function createHelperServer(options = {}) {
           parsed.accounts.length > 0
             ? store.upsertMany(parsed.accounts)
             : { accounts: store.load(), added: 0, updated: 0 };
-        sendJson(res, 200, {
+        sendJson(req, res, 200, {
           ok: true,
           added: result.added,
           updated: result.updated,
@@ -179,11 +222,11 @@ export function createHelperServer(options = {}) {
         const body = await readJsonBody(req);
         if (body.all) {
           store.clear();
-          sendJson(res, 200, { ok: true });
+          sendJson(req, res, 200, { ok: true });
           return;
         }
         const removed = store.remove(String(body.id || ""));
-        sendJson(res, 200, { ok: true, removed });
+        sendJson(req, res, 200, { ok: true, removed });
         return;
       }
 
@@ -191,7 +234,7 @@ export function createHelperServer(options = {}) {
         const body = await readJsonBody(req);
         const text = String(body.text ?? "");
         const resClip = await copyToClipboard(text);
-        sendJson(res, resClip.ok ? 200 : 500, resClip);
+        sendJson(req, res, resClip.ok ? 200 : 500, resClip);
         return;
       }
 
@@ -207,20 +250,20 @@ export function createHelperServer(options = {}) {
           await copyToClipboard(acc.email);
         }
         const started = bridge.startCodexLogin(acc);
-        sendJson(res, started.ok ? 200 : 400, started);
+        sendJson(req, res, started.ok ? 200 : 400, started);
         return;
       }
 
       if (method === "POST" && pathname === "/api/magpie/login/cancel") {
         const session = bridge.cancelCodexLogin();
-        sendJson(res, 200, { ok: true, session });
+        sendJson(req, res, 200, { ok: true, session });
         return;
       }
 
       if (method === "POST" && pathname === "/api/magpie/switch") {
         const body = await readJsonBody(req);
         const switched = await bridge.switchCodexAccount(String(body.email || ""));
-        sendJson(res, switched.ok ? 200 : 400, switched);
+        sendJson(req, res, switched.ok ? 200 : 400, switched);
         return;
       }
 
@@ -230,13 +273,13 @@ export function createHelperServer(options = {}) {
           String(body.model || ""),
           body.prompt ? String(body.prompt) : undefined
         );
-        sendJson(res, tested.ok ? 200 : 502, tested);
+        sendJson(req, res, tested.ok ? 200 : 502, tested);
         return;
       }
 
-      sendJson(res, 404, { error: "Not found" });
+      sendJson(req, res, 404, { error: "Not found" });
     } catch (err) {
-      sendJson(res, 500, { error: err instanceof Error ? err.message : String(err) });
+      sendJson(req, res, 500, { error: err instanceof Error ? err.message : String(err) });
     }
   });
 
