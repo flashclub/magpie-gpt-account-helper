@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>账号导入台</title>
+  <script src="_magpie/bridge.js"></script>
+  <script src="entry.js" defer></script>
+  <style>
+    :root { color-scheme: light; --paper:#f3f0e9; --ink:#242623; --quiet:#77796f; --acid:#d3ee54; --rust:#bd4f34; }
+    * { box-sizing:border-box }
+    body { margin:0; min-height:100vh; display:grid; place-items:center; padding:24px; background:var(--paper); color:var(--ink); font:14px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC",sans-serif }
+    main { width:min(390px,100%); padding:24px; border:1px solid var(--ink); background:#fffdf9; box-shadow:6px 6px 0 var(--ink) }
+    .mark { display:grid; place-items:center; width:28px; height:28px; margin-bottom:20px; background:var(--ink); color:var(--acid); font-weight:800 }
+    .kicker { margin:0; color:var(--quiet); font-size:10px; font-weight:750; letter-spacing:.15em }
+    h1 { margin:5px 0 7px; font-size:25px; letter-spacing:-.05em }
+    p { margin:0; color:var(--quiet); font-size:12px }
+    .bar { height:5px; margin-top:22px; background:#e8e4da; overflow:hidden }
+    .bar i { display:block; width:38%; height:100%; background:var(--acid-deep,#718415); animation:move 1s ease-in-out infinite alternate }
+    button { margin-top:17px; padding:8px 12px; border:1px solid var(--ink); background:var(--acid); color:var(--ink); font:inherit; font-size:12px; cursor:pointer }
+    @keyframes move { to { transform:translateX(165%) } }
+    @media (prefers-reduced-motion:reduce) { .bar i { animation:none } }
+  </style>
+</head>
+<body>
+  <main>
+    <span class="mark" aria-hidden="true">A</span>
+    <p class="kicker">LOCAL / INTAKE</p>
+    <h1>正在打开导入台</h1>
+    <p id="state" role="status">连接本机服务…</p>
+    <div class="bar" aria-hidden="true"><i></i></div>
+  </main>
+</body>
+</html>

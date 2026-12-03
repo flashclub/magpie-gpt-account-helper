@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="gptfree-session" content="__GPTFREE_SESSION__">
+  <title>账号导入台</title>
+  <link rel="stylesheet" href="assets/style.css">
+  <script src="assets/app.js" defer></script>
+</head>
+<body>
+  <main class="layout">
+    <header class="masthead">
+      <a class="wordmark" href="#" aria-label="账号导入台首页"><span class="mark">A</span><span>LOCAL / INTAKE</span></a>
+      <span class="local-state"><i></i>仅本机处理</span>
+    </header>
+
+    <section class="intro" aria-labelledby="title">
+      <p class="kicker">MAGPIE · ACCOUNT TOOL</p>
+      <h1 id="title">账号导入台<span class="period">.</span></h1>
+      <p class="lede">整理一批账号，检查格式，再交给本机完成授权。</p>
+    </section>
+
+    <section class="workspace" aria-label="导入账号">
+      <div class="workspace-top"><span>01 / 录入清单</span><span class="limit">最多 100 条 / 次</span></div>
+      <div id="dropzone" class="dropzone" tabindex="0" role="button" aria-label="选择或拖入 TXT 文件">
+        <input id="fileInput" type="file" accept=".txt,text/plain" aria-label="选择账号 TXT 文件">
+        <span class="upload-glyph" aria-hidden="true">↑</span>
+        <span class="drop-copy"><strong>拖入 TXT 文件</strong><small>或者从设备中选择</small></span>
+        <button id="selectFile" class="text-button" type="button">选取文件 <span aria-hidden="true">↗</span></button>
+      </div>
+      <p id="fileName" class="file-meta" aria-live="polite">也可以直接把内容粘贴到下面</p>
+
+      <label class="input-label" for="pasteAccounts"><span>账号文本</span><span id="lineCount">0 行</span></label>
+      <textarea id="pasteAccounts" rows="8" spellcheck="false" autocomplete="off" autocapitalize="off" autocorrect="off" placeholder="name@example.com----password----TOTP_SECRET&#10;每行放一个账号"></textarea>
+      <div class="field-foot"><span>支持 3 段账号信息；可选附加 access token。</span><button id="clearPaste" class="quiet-button" type="button">清除内容</button></div>
+
+      <div class="review-row">
+        <button id="checkPaste" type="button" class="button button-outline"><span class="button-index">A</span> 检查清单</button>
+        <label class="check-option"><input type="checkbox" id="skipInvalid"><span>忽略格式不正确的行</span></label>
+      </div>
+
+      <div id="previewBox" class="preview hidden">
+        <div class="preview-heading"><div><span class="overline">02 / 检查结果</span><h2>导入预览</h2></div><span id="counts" class="preview-count"></span></div>
+        <div id="validation" class="validation hidden" role="alert"></div>
+        <div class="table-frame"><table><thead><tr><th>行</th><th>账号</th><th>识别</th><th>进度</th></tr></thead><tbody id="previewRows"></tbody></table></div>
+      </div>
+
+      <details class="advanced">
+        <summary>连接选项 <span>可选</span></summary>
+        <label class="input-label proxy-label" for="proxyInput"><span>网络代理</span><span>HTTP / HTTPS</span></label>
+        <input id="proxyInput" type="url" spellcheck="false" autocomplete="off" placeholder="例如 http://127.0.0.1:7890">
+      </details>
+
+      <label class="consent"><input type="checkbox" id="consent"><span>我有权管理这些账号，并允许此工具将登录添加到 ChatGPT 供应商。</span></label>
+      <div class="submit-row">
+        <button id="startButton" class="button button-primary" type="button" disabled>开始导入 <span aria-hidden="true">→</span></button>
+        <span class="submit-note">本工具会定期更新 ChatGPT 登录令牌</span>
+      </div>
+
+      <section id="progressBox" class="progress hidden" aria-live="polite">
+        <div class="progress-heading"><div><span class="overline">03 / 执行状态</span><h2 id="progressCaption">正在准备</h2></div><span id="progressPercent" class="percent">0%</span></div>
+        <div id="progressTrack" class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div id="progressFill"></div></div>
+        <div class="progress-numbers"><span><b id="doneCount">0</b> 已处理</span><span><b id="addedCount">0</b> 已导入</span><span><b id="failedCount">0</b> 未完成</span></div>
+        <div id="events" class="events" role="log"></div>
+        <button id="cancelButton" class="quiet-button cancel-button" type="button">停止任务</button>
+      </section>
+      <div id="notice" class="notice hidden" role="status"></div>
+    </section>
+    <footer><span>LOCAL INTAKE / MAGPIE</span><span>凭证不会发送到本工具之外的存储服务</span></footer>
+  </main>
+</body>
+</html>

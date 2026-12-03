@@ -1,83 +1,83 @@
 {
   "name": "magpie-gpt-account-helper",
-  "version": "0.1.1",
+  "version": "0.2.2",
   "license": "MIT",
   "homepage": "https://github.com/flashclub/magpie-gpt-account-helper#readme",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/flashclub/magpie-gpt-account-helper.git"
   },
-  "description": "Magpie plugin to parse email---password---2FA ChatGPT accounts, compute live TOTP codes, sign in via official Magpie Codex OAuth, and inspect/test available GPT models.",
+  "description": "A Magpie plugin for locally previewing and importing authorized account lists from TXT files.",
   "type": "module",
-  "main": "index.js",
+  "engines": {
+    "node": ">=20"
+  },
+  "main": "./gptfree/index.mjs",
   "exports": {
-    ".": "./index.js"
+    ".": "./gptfree/index.mjs",
+    "./legacy": "./index.js"
   },
   "bin": {
-    "magpie-gpt-import": "bin/cli.mjs"
+    "magpie-gpt-import": "bin/cli.mjs",
+    "magpie-gptfree": "gptfree/bin/import.mjs"
   },
   "files": [
     "index.js",
+    "index.mjs",
     "bin/",
     "page/",
     "src/",
+    "gptfree/",
+    "!gptfree/test/**",
+    "!gptfree/python/test_*.py",
+    "!gptfree/python/**/__pycache__/**",
+    "!gptfree/python/**/*.pyc",
     "README.md",
     "README.zh-CN.md",
     "LICENSE"
   ],
   "keywords": [
-    "magpie-plugin",
     "magpie",
-    "opencode",
-    "opencode-plugin",
-    "codex",
-    "chatgpt",
-    "auth",
-    "totp",
-    "2fa"
+    "magpie-plugin",
+    "account-import",
+    "txt-import",
+    "local-tool"
   ],
   "scripts": {
     "test": "node --test test/*.test.mjs",
-    "cli": "node bin/cli.mjs"
+    "cli": "node bin/cli.mjs",
+    "test:gptfree": "node --test gptfree/test/*.test.mjs"
   },
   "magpie": {
-    "name": "GPT Account Helper",
-    "icon": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyNCIgaGVpZ2h0PSIyNCIgdmlld0JveD0iMCAwIDI0IDI0IiBmaWxsPSJub25lIiBzdHJva2U9IiMyNTYzZWIiIHN0cm9rZS13aWR0aD0iMiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj48Y2lyY2xlIGN4PSI4IiBjeT0iMTUiIHI9IjQiLz48cGF0aCBkPSJNMTAuODUgMTIuMTUgMTkgNCIvPjxwYXRoIGQ9Im0xOCA1IDIgMiIvPjxwYXRoIGQ9Im0xNSA4IDIgMiIvPjwvc3ZnPg==",
-    "summary": {
-      "en": "Parse email---password---2FA ChatGPT accounts, generate live TOTP codes, sign in via Magpie Codex OAuth, and test GPT models.",
-      "zh": "解析 邮箱---密码---2FA 账号，实时生成 2FA 验证码，联动 Magpie 官方 Codex 登录入池并测试可用 GPT 模型。"
-    },
-    "options": {
-      "port": 3489,
-      "gatewayUrl": "http://127.0.0.1:3425",
-      "magpieBin": ""
-    },
+    "name": "Account Intake",
+    "icon": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiBmaWxsPSIjMjQyNjIzIi8+PHBhdGggZD0iTTE2IDQ1IDMwIDE1aDdsMTQgMzBoLThsLTMtOEgyNmwtMyA4em0xMy0xNGg5bC00LTExeiIgZmlsbD0iI2QzZWU1NCIvPjxwYXRoIGQ9Ik00NiA0OGg2djRoLTZ6IiBmaWxsPSIjYmQ0ZjM0Ii8+PC9zdmc+",
     "page": {
-      "title": "GPT Accounts",
+      "title": "Account Intake",
       "titles": {
-        "zh": "GPT 账号导入",
-        "zh-TW": "GPT 帳號匯入",
-        "ja": "GPT アカウント",
-        "de": "GPT-Konten"
+        "zh": "账号导入台",
+        "zh-TW": "帳號匯入台"
       },
-      "file": "page/index.html",
-      "icon": "page/icon.svg",
-      "keepAlive": true,
+      "file": "gptfree/gui/entry.html",
       "service": {
-        "port": 3489,
+        "port": 37987,
         "option": "port"
-      }
+      },
+      "keepAlive": true
     },
     "actions": [
       {
-        "id": "import-gpt-account",
+        "id": "batch-import",
         "menu": "provider",
-        "title": "Import email---pass---2FA",
+        "title": "Import account list",
         "titles": {
-          "zh": "导入 邮箱---密码---2FA 账号",
-          "zh-TW": "匯入 信箱---密碼---2FA 帳號"
+          "zh": "导入账号清单",
+          "zh-TW": "匯入帳號清單"
         }
       }
-    ]
+    ],
+    "summary": {
+      "en": "Preview and import authorized account lists from a local TXT file.",
+      "zh": "检查本地 TXT 清单并导入获准管理的账号。"
+    }
   }
 }

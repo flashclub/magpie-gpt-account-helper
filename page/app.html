@@ -764,7 +764,7 @@
       $("btn-cancel-login").onclick = async () => {
         const res = await api("api/magpie/login/cancel", {});
         state.loginSession = res.session;
-        renderGuide();
+        await refreshState();
         toast("已取消登录");
       };
 

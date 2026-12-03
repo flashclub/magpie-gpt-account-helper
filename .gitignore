@@ -2,3 +2,16 @@
 node_modules/
 *.log
 accounts.json
+accounts*.txt
+account*.txt
+credentials*.txt
+*.auth.json
+pool.enc.json
+master.key
+*.enc.json
+.env
+.env.*
+*.secret
+*.secrets
+__pycache__/
+*.pyc

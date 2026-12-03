@@ -95,11 +95,14 @@ function sendHtml(req, res, html) {
   res.end(html);
 }
 
-function enrichAccount(acc, codexMap, nowMs = Date.now()) {
+function enrichAccount(acc, codexMap, loginSession, nowMs = Date.now()) {
   const totp = acc.totpRaw
     ? generateTotp(acc.totpRaw, nowMs)
     : { valid: false, code: "", remaining: 0, period: 30, error: "" };
   const live = codexMap.get(acc.email.toLowerCase()) || null;
+  const isSigningIn = Boolean(
+    loginSession && loginSession.running && loginSession.accountId === acc.id
+  );
   return {
     id: acc.id,
     email: acc.email,
@@ -115,7 +118,7 @@ function enrichAccount(acc, codexMap, nowMs = Date.now()) {
     lastSignInAt: acc.lastSignInAt,
     connected: Boolean(live),
     magpieAccount: live,
-    status: live ? "connected" : acc.status || "pending",
+    status: live ? "connected" : isSigningIn ? "signing_in" : "pending",
   };
 }
 
@@ -177,14 +180,15 @@ export function createHelperServer(options = {}) {
           (codexRes.accounts || []).map((a) => [String(a.user || "").toLowerCase(), a])
         );
         const nowMs = Date.now();
-        const accounts = store.load().map((acc) => enrichAccount(acc, codexMap, nowMs));
+        const loginSession = bridge.getLoginStatus();
+        const accounts = store.load().map((acc) => enrichAccount(acc, codexMap, loginSession, nowMs));
         sendJson(req, res, 200, {
           ok: true,
           nowMs,
           accounts,
           codex: codexRes,
           models: modelsRes,
-          loginSession: bridge.getLoginStatus(),
+          loginSession,
         });
         return;
       }
@@ -243,7 +247,6 @@ export function createHelperServer(options = {}) {
         const acc = store.load().find((a) => a.id === body.accountId) || null;
         if (acc) {
           store.updateStatus(acc.id, {
-            status: "signing_in",
             lastSignInAt: new Date().toISOString(),
           });
           // Pre-copy email to clipboard so the user can paste right away
