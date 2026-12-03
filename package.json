@@ -5,7 +5,7 @@
   "homepage": "https://github.com/flashclub/magpie-gpt-account-helper#readme",
   "repository": {
     "type": "git",
-    "url": "https://github.com/flashclub/magpie-gpt-account-helper.git"
+    "url": "git+https://github.com/flashclub/magpie-gpt-account-helper.git"
   },
   "description": "Magpie plugin to parse email---password---2FA ChatGPT accounts, compute live TOTP codes, sign in via official Magpie Codex OAuth, and inspect/test available GPT models.",
   "type": "module",
@@ -14,7 +14,7 @@
     ".": "./index.js"
   },
   "bin": {
-    "magpie-gpt-import": "./bin/cli.mjs"
+    "magpie-gpt-import": "bin/cli.mjs"
   },
   "files": [
     "index.js",
