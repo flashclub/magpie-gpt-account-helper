@@ -1,0 +1,77 @@
+{
+  "name": "magpie-gpt-account-helper",
+  "version": "0.1.0-alpha.1",
+  "license": "MIT",
+  "description": "Magpie plugin to parse email---password---2FA ChatGPT accounts, compute live TOTP codes, sign in via official Magpie Codex OAuth, and inspect/test available GPT models.",
+  "type": "module",
+  "main": "index.js",
+  "exports": {
+    ".": "./index.js"
+  },
+  "bin": {
+    "magpie-gpt-import": "./bin/cli.mjs"
+  },
+  "files": [
+    "index.js",
+    "bin/",
+    "page/",
+    "src/",
+    "README.md",
+    "LICENSE"
+  ],
+  "keywords": [
+    "magpie-plugin",
+    "magpie",
+    "opencode",
+    "opencode-plugin",
+    "codex",
+    "chatgpt",
+    "auth",
+    "totp",
+    "2fa"
+  ],
+  "scripts": {
+    "test": "node --test test/*.test.mjs",
+    "cli": "node bin/cli.mjs"
+  },
+  "magpie": {
+    "name": "GPT 账号导入助手",
+    "icon": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyNCIgaGVpZ2h0PSIyNCIgdmlld0JveD0iMCAwIDI0IDI0IiBmaWxsPSJub25lIiBzdHJva2U9IiMyNTYzZWIiIHN0cm9rZS13aWR0aD0iMiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj48Y2lyY2xlIGN4PSI4IiBjeT0iMTUiIHI9IjQiLz48cGF0aCBkPSJNMTAuODUgMTIuMTUgMTkgNCIvPjxwYXRoIGQ9Im0xOCA1IDIgMiIvPjxwYXRoIGQ9Im0xNSA4IDIgMiIvPjwvc3ZnPg==",
+    "summary": {
+      "en": "Parse email---password---2FA ChatGPT accounts, generate live TOTP codes, sign in via Magpie Codex OAuth, and test GPT models.",
+      "zh": "解析 邮箱---密码---2FA 账号，实时生成 2FA 验证码，联动 Magpie 官方 Codex 登录入池并测试可用 GPT 模型。"
+    },
+    "options": {
+      "port": 3489,
+      "gatewayUrl": "http://127.0.0.1:3425",
+      "magpieBin": ""
+    },
+    "page": {
+      "title": "GPT Accounts",
+      "titles": {
+        "zh": "GPT 账号导入",
+        "zh-TW": "GPT 帳號匯入",
+        "ja": "GPT アカウント",
+        "de": "GPT-Konten"
+      },
+      "file": "page/index.html",
+      "icon": "page/icon.svg",
+      "keepAlive": true,
+      "service": {
+        "port": 3489,
+        "option": "port"
+      }
+    },
+    "actions": [
+      {
+        "id": "import-gpt-account",
+        "menu": "provider",
+        "title": "Import email---pass---2FA",
+        "titles": {
+          "zh": "导入 邮箱---密码---2FA 账号",
+          "zh-TW": "匯入 信箱---密碼---2FA 帳號"
+        }
+      }
+    ]
+  }
+}
