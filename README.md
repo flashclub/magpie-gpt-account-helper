@@ -51,7 +51,7 @@ Managing multiple ChatGPT/Codex accounts across coding agents usually means manu
 ### Option 1: Install from Magpie Plugin Store (Recommended)
 
 1. Open **Magpie** → **Plugins → Discover**.
-2. Search for **`magpie-gpt-account-helper`** or **`GPT 账号导入助手`**.
+2. Search for **`magpie-gpt-account-helper`** or **`GPT Account Helper`**.
 3. Click **Install** and enable the plugin — **GPT Accounts** will appear in your sidebar under **Plugins**, plus a quick action in every **Providers** row menu.
 
 ### Option 2: Install via Magpie CLI
